@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <title>Лесенка и Сапёр (BullDrop style)</title>
+  <style>
+    * {
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    body {
+      font-family: 'Segoe UI', Arial, sans-serif;
+      background: linear-gradient(145deg, #0a0c12 0%, #0f111a 100%);
+      color: #eee;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 20px;
+      min-height: 100vh;
+      margin: 0;
+    }
+    h1 {
+      font-size: 24px;
+      margin-bottom: 10px;
+      background: linear-gradient(135deg, #FFD966, #FFA500);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    .tabs {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 20px;
+      background: #1a1d2b;
+      padding: 6px;
+      border-radius: 60px;
+    }
+    .tab-btn {
+      padding: 10px 24px;
+      border: none;
+      cursor: pointer;
+      background: transparent;
+      color: #8E94B0;
+      border-radius: 40px;
+      font-weight: bold;
+      transition: 0.2s;
+    }
+    .tab-btn.active {
+      background: #0a84ff;
+      color: white;
+      box-shadow: 0 2px 8px rgba(10,132,255,0.3);
+    }
+    .panel {
+      display: none;
+      background: rgba(26, 29, 43, 0.8);
+      backdrop-filter: blur(10px);
+      padding: 20px;
+      border-radius: 32px;
+      min-width: 360px;
+      border: 1px solid rgba(255,255,255,0.1);
+    }
+    .panel.active {
+      display: block;
+    }
+    .controls {
+      margin-bottom: 20px;
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    input[type="number"] {
+      background: #0f111d;
+      border: 1px solid #2a2f45;
+      padding: 8px 12px;
+      border-radius: 28px;
+      color: white;
+      font-size: 14px;
+      width: 100px;
+    }
+    button.game-btn {
+      background: linear-gradient(90deg, #FFD966, #FFB347);
+      border: none;
+      padding: 8px 20px;
+      border-radius: 40px;
+      font-weight: bold;
+      cursor: pointer;
+      color: #0f111d;
+    }
+    button.game-btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+    .info {
+      background: #0f111d;
+      padding: 12px 16px;
+      border-radius: 28px;
+      margin: 12px 0;
+    }
+    .highlight {
+      color: #FFD966;
+      font-weight: bold;
+      font-size: 20px;
+    }
+    .error {
+      color: #ff4b4b;
+    }
+
+    /* Лесенка — динамическая сетка */
+    .ladder {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      margin-top: 20px;
+    }
+    .ladder-row {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+    .ladder-cell {
+      width: 70px;
+      height: 50px;
+      border-radius: 16px;
+      background: #1e233b;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 16px;
+      font-weight: bold;
+      transition: 0.1s linear;
+      border: 1px solid #2a2f45;
+    }
+    .ladder-cell:active { transform: scale(0.94); }
+    .ladder-cell.safe { background: #1f7a3a; color: #0aff9d; }
+    .ladder-cell.lose { background: #7a1f1f; color: #ff4b4b; text-decoration: line-through; }
+    .ladder-cell.current { outline: 3px solid #FFD966; }
+
+    /* Сапёр */
+    .mines-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 10px;
+      margin-top: 20px;
+    }
+    .mine-cell {
+      aspect-ratio: 1;
+      background: #1e233b;
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 24px;
+      font-weight: bold;
+      transition: 0.1s;
+      border: 1px solid #2a2f45;
+    }
+    .mine-cell:active { transform: scale(0.94); }
+    .mine-cell.revealed-safe { background: #1f7a3a; color: #FFD966; }
+    .mine-cell.revealed-mine { background: #7a1f1f; color: #ff4b4b; }
+  </style>
+</head>
+<body>
+  <h1>🪜 ЛЕСЕНКА & 💣 САПЁР</h1>
+
+  <div class="tabs">
+    <button class="tab-btn active" data-target="ladder-panel">Лесенка</button>
+    <button class="tab-btn" data-target="mines-panel">Сапёр 5x5</button>
+  </div>
+
+  <!-- Панель Лесенка (динамические ряды) -->
+  <div id="ladder-panel" class="panel active">
+    <div class="controls">
+      <label>💰 Ставка:
+        <input type="number" id="ladder-bet" value="10" min="1">
+      </label>
+      <button class="game-btn" id="ladder-start">🚀 Старт</button>
+      <button class="game-btn" id="ladder-cashout" disabled>💎 Забрать</button>
+    </div>
+    <div class="info">
+      📈 Множитель: <span id="ladder-mult" class="highlight">1.00x</span><br>
+      💵 Забрать можно: <span id="ladder-payout" class="highlight">0</span>
+    </div>
+    <div id="ladder-status" class="info"></div>
+    <div id="ladder-grid" class="ladder"></div>
+  </div>
+
+  <!-- Панель Сапёр -->
+  <div id="mines-panel" class="panel">
+    <div class="controls">
+      <label>💰 Ставка:
+        <input type="number" id="mines-bet" value="10" min="1">
+      </label>
+      <label>💣 Мин:
+        <input type="number" id="mines-count" value="5" min="1" max="20">
+      </label>
+      <button class="game-btn" id="mines-start">Старт</button>
+      <button class="game-btn" id="mines-cashout" disabled>Забрать</button>
+    </div>
+    <div class="info">
+      🔥 Множитель: <span id="mines-mult" class="highlight">1.00x</span><br>
+      💵 Забрать можно: <span id="mines-payout" class="highlight">0</span>
+    </div>
+    <div id="mines-status" class="info"></div>
+    <div class="mines-grid" id="mines-grid"></div>
+  </div>
+
+  <script>
+    // ---------- ТАБЫ ----------
+    const tabButtons = document.querySelectorAll('.tab-btn');
+    const panels = document.querySelectorAll('.panel');
+    tabButtons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        tabButtons.forEach(b => b.classList.remove('active'));
+        panels.forEach(p => p.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById(btn.dataset.target).classList.add('active');
+      });
+    });
+
+    // ========== ЛЕСЕНКА (8 → 5 кнопок) ==========
+    const ladderRowsCount = 10;          // 10 уровней (с 1 по 10)
+    const ladderGrid = document.getElementById('ladder-grid');
+    const ladderStartBtn = document.getElementById('ladder-start');
+    const ladderCashoutBtn = document.getElementById('ladder-cashout');
+    const ladderBetInput = document.getElementById('ladder-bet');
+    const ladderMultSpan = document.getElementById('ladder-mult');
+    const ladderPayoutSpan = document.getElementById('ladder-payout');
+    const ladderStatusDiv = document.getElementById('ladder-status');
+
+    let ladderActive = false;
+    let ladderCurrentLevel = -1;          // -1 значит ещё не начали
+    let ladderSafeMap = [];                // для каждого уровня индекс безопасной кнопки
+    let ladderCurrentMult = 1.0;
+    let ladderBet = 0;
+
+    // получить количество кнопок для уровня (level 1..10)
+    function getButtonsCountForLevel(level) {
+      if (level <= 4) return 8;   // уровни 1,2,3,4 → 8 кнопок
+      return 5;                   // уровни 5,6,7,8,9,10 → 5 кнопок
+    }
+
+    function generateLadderMap() {
+      ladderSafeMap = [];
+      for (let level = 1; level <= ladderRowsCount; level++) {
+        const buttonsCount = getButtonsCountForLevel(level);
+        const safeIndex = Math.floor(Math.random() * buttonsCount);
+        ladderSafeMap.push({ count: buttonsCount, safeIdx: safeIndex });
+      }
+    }
+
+    function renderLadderGrid() {
+      ladderGrid.innerHTML = '';
+      for (let level = 1; level <= ladderRowsCount; level++) {
+        const levelData = ladderSafeMap[level-1];
+        const btnCount = levelData.count;
+        const rowDiv = document.createElement('div');
+        rowDiv.className = 'ladder-row';
+        
+        for (let btnIdx = 0; btnIdx < btnCount; btnIdx++) {
+          const cell = document.createElement('div');
+          cell.className = 'ladder-cell';
+          cell.dataset.level = level;
+          cell.dataset.btn = btnIdx;
+          cell.textContent = `${level}`;
+          
+          // если уровень уже пройден (текущий уровень выше)
+          if (level < ladderCurrentLevel) {
+            cell.classList.add('safe');
+            cell.textContent = '✓';
+          }
+          // текущий активный уровень (на нём можно выбирать)
+          else if (level === ladderCurrentLevel + 1 && ladderActive) {
+            cell.classList.add('current');
+          }
+          // если уровень уже проигран (но не в игре) или игра закончена
+          if (!ladderActive && level <= ladderCurrentLevel && ladderCurrentLevel > 0) {
+            cell.classList.add('safe');
+            cell.textContent = '✓';
+          }
+          
+          cell.addEventListener('click', (e) => onLadderCellClick(level, btnIdx, cell));
+          rowDiv.appendChild(cell);
+        }
+        ladderGrid.appendChild(rowDiv);
+      }
+    }
+
+    function onLadderCellClick(level, btnIdx, cellElement) {
+      if (!ladderActive) return;
+      if (level !== ladderCurrentLevel + 1) return;
+      
+      const levelData = ladderSafeMap[level-1];
+      const isSafe = (btnIdx === levelData.safeIdx);
+      
+      if (isSafe) {
+        // успех
+        ladderCurrentLevel = level;
+        updateLadderMultiplier();
+        ladderStatusDiv.innerHTML = `<span style="color:#0aff9d;">✅ Уровень ${level} пройден! Можешь идти дальше или забрать.</span>`;
+        ladderCashoutBtn.disabled = false;
+        // перерисовать, чтобы подсветить пройденное
+        renderLadderGrid();
+        
+        if (ladderCurrentLevel === ladderRowsCount) {
+          ladderStatusDiv.innerHTML = `<span style="color:#FFD966;">🏆 ПОБЕДА! Достигнут вершина! Забирай выигрыш.</span>`;
+        }
+      } else {
+        // проигрыш
+        cellElement.classList.add('lose');
+        cellElement.textContent = '💀';
+        revealLadderLose(level);
+        endLadderGame(false);
+      }
+    }
+
+    function revealLadderLose(loseLevel) {
+      for (let lvl = 1; lvl <= ladderRowsCount; lvl++) {
+        const levelData = ladderSafeMap[lvl-1];
+        const rowCells = ladderGrid.querySelectorAll(`.ladder-cell[data-level='${lvl}']`);
+        rowCells.forEach((cell, idx) => {
+          const isSafeCell = (idx === levelData.safeIdx);
+          if (!isSafeCell && !cell.classList.contains('safe')) {
+            cell.classList.add('lose');
+            cell.textContent = '💀';
+          } else if (isSafeCell && lvl !== loseLevel) {
+            cell.classList.add('safe');
+            cell.textContent = '✓';
+          }
+        });
+      }
+    }
+
+    function updateLadderMultiplier() {
+      // множитель: старт 1x, каждый уровень +0.2x
+      ladderCurrentMult = 1 + (ladderCurrentLevel * 0.2);
+      ladderMultSpan.textContent = ladderCurrentMult.toFixed(2) + 'x';
+      const winAmount = ladderBet * ladderCurrentMult;
+      ladderPayoutSpan.textContent = winAmount.toFixed(2);
+    }
+
+    function endLadderGame(won) {
+      ladderActive = false;
+      ladderCashoutBtn.disabled = true;
+      if (!won) {
+        ladderStatusDiv.innerHTML = '<span class="error">💥 ПРОИГРЫШ! Ставка сгорела.</span>';
+        ladderMultSpan.textContent = '1.00x';
+        ladderPayoutSpan.textContent = '0';
+      } else {
+        // кэшаут
+        const win = ladderBet * ladderCurrentMult;
+        ladderStatusDiv.innerHTML = `<span style="color:#0aff9d;">🎉 Кэш-аут! Ты забрал ${win.toFixed(2)}₽</span>`;
+      }
+    }
+
+    ladderStartBtn.addEventListener('click', () => {
+      const bet = parseFloat(ladderBetInput.value);
+      if (isNaN(bet) || bet <= 0) {
+        ladderStatusDiv.innerHTML = '<span class="error">Введи корректную ставку.</span>';
+        return;
+      }
+      ladderBet = bet;
+      ladderActive = true;
+      ladderCurrentLevel = 0;
+      ladderCurrentMult = 1.0;
+      generateLadderMap();
+      renderLadderGrid();
+      ladderMultSpan.textContent = '1.00x';
+      ladderPayoutSpan.textContent = '0';
+      ladderStatusDiv.innerHTML = '🔮 Выбери клетку на 1 уровне (8 вариантов). Осторожно!';
+      ladderCashoutBtn.disabled = true;
+    });
+
+    ladderCashoutBtn.addEventListener('click', () => {
+      if (!ladderActive) return;
+      const win = ladderBet * ladderCurrentMult;
+      endLadderGame(true);
+    });
+
+    // ========== САПЁР (без изменений, но стиль BullDrop) ==========
+    const minesGridEl = document.getElementById('mines-grid');
+    const minesStartBtn = document.getElementById('mines-start');
+    const minesCashoutBtn = document.getElementById('mines-cashout');
+    const minesBetInput = document.getElementById('mines-bet');
+    const minesCountInput = document.getElementById('mines-count');
+    const minesMultEl = document.getElementById('mines-mult');
+    const minesPayoutEl = document.getElementById('mines-payout');
+    const minesStatusEl = document.getElementById('mines-status');
+
+    const minesTotalCells = 25;
+    let minesActive = false;
+    let minesMap = [];
+    let minesRevealedSafe = 0;
+    let minesSafeTotal = 0;
+    let minesCurrentMult = 1.0;
+    let minesBet = 0;
+
+    function resetMinesUI() {
+      minesGridEl.innerHTML = '';
+      minesStatusEl.textContent = '';
+      minesMultEl.textContent = '1.00x';
+      minesPayoutEl.textContent = '0';
+      minesCashoutBtn.disabled = true;
+    }
+
+    function generateMinesMap(minesCount) {
+      minesMap = new Array(minesTotalCells).fill(false);
+      const indices = Array.from({length: minesTotalCells}, (_, i) => i);
+      for (let i = indices.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [indices[i], indices[j]] = [indices[j], indices[i]];
+      }
+      for (let i = 0; i < minesCount; i++) minesMap[indices[i]] = true;
+      minesSafeTotal = minesTotalCells - minesCount;
+    }
+
+    function renderMinesGrid() {
+      minesGridEl.innerHTML = '';
+      for (let i = 0; i < minesTotalCells; i++) {
+        const cell = document.createElement('div');
+        cell.className = 'mine-cell';
+        cell.dataset.index = i;
+        cell.addEventListener('click', onMineCellClick);
+        minesGridEl.appendChild(cell);
+      }
+    }
+
+    function onMineCellClick(e) {
+      if (!minesActive) return;
+      const cell = e.currentTarget;
+      const idx = parseInt(cell.dataset.index);
+      if (cell.classList.contains('revealed-safe') || cell.classList.contains('revealed-mine')) return;
+
+      const isMine = minesMap[idx];
+      if (isMine) {
+        cell.classList.add('revealed-mine');
+        cell.textContent = '💣';
+        revealAllMines();
+        endMinesGame(false);
+      } else {
+        cell.classList.add('revealed-safe');
+        cell.textContent = '$';
+        minesRevealedSafe++;
+        updateMinesMultiplier();
+        minesStatusEl.innerHTML = '<span style="color:#0aff9d;">✅ Безопасно! Продолжай или забирай.</span>';
+        minesCashoutBtn.disabled = false;
+        if (minesRevealedSafe === minesSafeTotal) {
+          minesStatusEl.innerHTML = '<span style="color:#FFD966;">🎉 ВСЕ КЛЕТКИ ОТКРЫТЫ! Забирай максимум.</span>';
+        }
+      }
+    }
+
+    function updateMinesMultiplier() {
+      const minesCnt = parseInt(minesCountInput.value) || 1;
+      const progress = minesRevealedSafe / Math.max(1, minesSafeTotal);
+      const mult = 1 + (minesCnt * 0.08) + (progress * 3);
+      minesCurrentMult = mult;
+      minesMultEl.textContent = mult.toFixed(2) + 'x';
+      const win = minesBet * mult;
+      minesPayoutEl.textContent = win.toFixed(2);
+    }
+
+    function revealAllMines() {
+      const cells = minesGridEl.querySelectorAll('.mine-cell');
+      cells.forEach((cell, idx) => {
+        if (minesMap[idx] && !cell.classList.contains('revealed-mine')) {
+          cell.classList.add('revealed-mine');
+          cell.textContent = '💣';
+        }
+      });
+    }
+
+    function endMinesGame(won) {
+      minesActive = false;
+      minesCashoutBtn.disabled = true;
+      if (!won) {
+        minesStatusEl.innerHTML = '<span class="error">💥 БУМ! Ставка сгорела.</span>';
+        minesMultEl.textContent = '1.00x';
+        minesPayoutEl.textContent = '0';
+      } else {
+        const win = minesBet * minesCurrentMult;
+        minesStatusEl.innerHTML = `<span style="color:#0aff9d;">💰 Забрано: ${win.toFixed(2)}₽</span>`;
+      }
+    }
+
+    minesStartBtn.addEventListener('click', () => {
+      const bet = parseFloat(minesBetInput.value);
+      const minesCnt = parseInt(minesCountInput.value);
+      if (isNaN(bet) || bet <= 0) {
+        minesStatusEl.innerHTML = '<span class="error">Введи корректную ставку.</span>';
+        return;
+      }
+      if (isNaN(minesCnt) || minesCnt < 1 || minesCnt >= minesTotalCells) {
+        minesStatusEl.innerHTML = '<span class="error">Количество мин от 1 до 24.</span>';
+        return;
+      }
+      minesBet = bet;
+      minesActive = true;
+      minesRevealedSafe = 0;
+      resetMinesUI();
+      generateMinesMap(minesCnt);
+      renderMinesGrid();
+      minesStatusEl.innerHTML = '🔍 Открывай клетки, ищи $, избегай мин.';
+    });
+
+    minesCashoutBtn.addEventListener('click', () => {
+      if (!minesActive) return;
+      endMinesGame(true);
+    });
+  </script>
+  <script>
+    // Подключение к Telegram боту
+    const tg = window.Telegram.WebApp;
+    tg.ready();
+    tg.expand();
+    
+    // Функция для получения баланса с сервера
+    async function loadBalance() {
+        tg.sendData(JSON.stringify({action: "get_balance"}));
+    }
+    
+    // Функция для обновления баланса на сервере
+    async function saveBalanceChange(amount) {
+        tg.sendData(JSON.stringify({
+            action: "update_balance",
+            amount: amount
+        }));
+    }
+    
+    // Слушаем ответы от бота
+    tg.onEvent('mainButtonClicked', () => {});
+    
+    // Загружаем баланс при старте
+    loadBalance();
+</script>
+
+</body>
+</html>
