@@ -2,148 +2,267 @@
 <html lang="ru">
 <head>
   <meta charset="UTF-8">
-  <title>Лесенка и Сапёр (BullDrop style)</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>CASINO MINI APP</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
       user-select: none;
       -webkit-tap-highlight-color: transparent;
     }
+
     body {
-      font-family: 'Segoe UI', Arial, sans-serif;
-      background: linear-gradient(145deg, #0a0c12 0%, #0f111a 100%);
-      color: #eee;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      padding: 20px;
+      background: radial-gradient(circle at 20% 30%, #0a0f1e, #03050b);
+      font-family: 'Segoe UI', system-ui, -apple-system;
+      color: white;
       min-height: 100vh;
-      margin: 0;
-    }
-    h1 {
-      font-size: 24px;
-      margin-bottom: 10px;
-      background: linear-gradient(135deg, #FFD966, #FFA500);
-      -webkit-background-clip: text;
-      background-clip: text;
-      color: transparent;
-    }
-    .tabs {
-      display: flex;
-      gap: 12px;
-      margin-bottom: 20px;
-      background: #1a1d2b;
-      padding: 6px;
-      border-radius: 60px;
-    }
-    .tab-btn {
-      padding: 10px 24px;
-      border: none;
-      cursor: pointer;
-      background: transparent;
-      color: #8E94B0;
-      border-radius: 40px;
-      font-weight: bold;
-      transition: 0.2s;
-    }
-    .tab-btn.active {
-      background: #0a84ff;
-      color: white;
-      box-shadow: 0 2px 8px rgba(10,132,255,0.3);
-    }
-    .panel {
-      display: none;
-      background: rgba(26, 29, 43, 0.8);
-      backdrop-filter: blur(10px);
-      padding: 20px;
-      border-radius: 32px;
-      min-width: 360px;
-      border: 1px solid rgba(255,255,255,0.1);
-    }
-    .panel.active {
-      display: block;
-    }
-    .controls {
-      margin-bottom: 20px;
-      display: flex;
-      gap: 12px;
-      align-items: center;
-      flex-wrap: wrap;
-    }
-    input[type="number"] {
-      background: #0f111d;
-      border: 1px solid #2a2f45;
-      padding: 8px 12px;
-      border-radius: 28px;
-      color: white;
-      font-size: 14px;
-      width: 100px;
-    }
-    button.game-btn {
-      background: linear-gradient(90deg, #FFD966, #FFB347);
-      border: none;
-      padding: 8px 20px;
-      border-radius: 40px;
-      font-weight: bold;
-      cursor: pointer;
-      color: #0f111d;
-    }
-    button.game-btn:disabled {
-      opacity: 0.4;
-      cursor: not-allowed;
-    }
-    .info {
-      background: #0f111d;
-      padding: 12px 16px;
-      border-radius: 28px;
-      margin: 12px 0;
-    }
-    .highlight {
-      color: #FFD966;
-      font-weight: bold;
-      font-size: 20px;
-    }
-    .error {
-      color: #ff4b4b;
+      padding: 16px 16px 80px 16px;
     }
 
-    /* Лесенка — динамическая сетка */
-    .ladder {
+    /* Шапка */
+    .header {
       display: flex;
-      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      background: rgba(18, 22, 35, 0.8);
+      backdrop-filter: blur(12px);
+      border-radius: 60px;
+      padding: 10px 20px;
+      margin-bottom: 20px;
+      border: 1px solid rgba(255, 215, 0, 0.2);
+    }
+    .balance-area {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .balance-label {
+      font-size: 12px;
+      opacity: 0.7;
+    }
+    .balance-value {
+      font-size: 22px;
+      font-weight: bold;
+      color: #FFD966;
+    }
+    .currency-select {
+      background: #1e233b;
+      border: none;
+      color: white;
+      padding: 6px 12px;
+      border-radius: 40px;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    .avatar-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: #1e233b;
+      border: 2px solid #FFD966;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    .avatar-btn img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    /* Панель с играми (сетка) */
+    .games-panel {
+      display: none;
+    }
+    .games-panel.active {
+      display: block;
+    }
+    .section-title {
+      font-size: 18px;
+      margin-bottom: 16px;
+      padding-left: 8px;
+      border-left: 4px solid #FFD966;
+    }
+    .games-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
       gap: 16px;
-      margin-top: 20px;
+      margin-bottom: 24px;
+    }
+    .game-card {
+      background: linear-gradient(135deg, rgba(255,255,255,0.08), rgba(255,255,255,0.02));
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 28px;
+      padding: 20px 12px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .game-card:active {
+      transform: scale(0.96);
+      background: rgba(255,255,255,0.12);
+    }
+    .game-icon {
+      font-size: 48px;
+      margin-bottom: 12px;
+    }
+    .game-name {
+      font-size: 14px;
+      font-weight: bold;
+    }
+
+    /* Вкладки (меню-бургер) */
+    .bottom-menu {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: rgba(18, 22, 35, 0.95);
+      backdrop-filter: blur(12px);
+      border-top: 1px solid rgba(255,255,255,0.1);
+      display: flex;
+      justify-content: center;
+      padding: 10px 20px;
+      z-index: 100;
+    }
+    .menu-btn {
+      background: #1e233b;
+      border: none;
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      font-size: 28px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: 0.2s;
+      color: white;
+    }
+    .menu-btn:active {
+      transform: scale(0.92);
+      background: #FFD966;
+      color: #1a1a2e;
+    }
+
+    /* Модальное меню */
+    .modal {
+      position: fixed;
+      bottom: 80px;
+      right: 20px;
+      background: rgba(26, 29, 43, 0.98);
+      backdrop-filter: blur(16px);
+      border-radius: 28px;
+      padding: 16px;
+      min-width: 200px;
+      border: 1px solid rgba(255,255,255,0.15);
+      z-index: 200;
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .modal.show {
+      display: flex;
+    }
+    .modal-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 16px;
+      border-radius: 20px;
+      cursor: pointer;
+      transition: 0.2s;
+      font-size: 14px;
+    }
+    .modal-item:active {
+      background: rgba(255,255,255,0.1);
+    }
+    .modal-item .emoji {
+      font-size: 20px;
+    }
+
+    /* Контент вкладок (Руководство, Политика, Поддержка) */
+    .tab-content {
+      display: none;
+      background: rgba(18, 22, 35, 0.6);
+      backdrop-filter: blur(10px);
+      border-radius: 32px;
+      padding: 24px;
+      margin-top: 16px;
+    }
+    .tab-content.active {
+      display: block;
+    }
+    .tab-content h3 {
+      margin-bottom: 16px;
+      color: #FFD966;
+    }
+    .tab-content p {
+      margin-bottom: 12px;
+      line-height: 1.5;
+      opacity: 0.9;
+      font-size: 14px;
+    }
+    .support-form textarea {
+      width: 100%;
+      background: #0f111d;
+      border: 1px solid #2a2f45;
+      border-radius: 20px;
+      padding: 12px;
+      color: white;
+      font-size: 14px;
+      margin-bottom: 12px;
+      resize: vertical;
+    }
+    .support-form button {
+      background: #FFD966;
+      border: none;
+      padding: 12px 20px;
+      border-radius: 40px;
+      font-weight: bold;
+      color: #0f111d;
+      cursor: pointer;
+    }
+
+    /* Игровые области (Лесенка, Сапёр и т.д.) */
+    .game-area {
+      margin-top: 16px;
     }
     .ladder-row {
       display: flex;
-      gap: 12px;
+      gap: 8px;
       justify-content: center;
-      flex-wrap: wrap;
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      margin-bottom: 16px;
     }
     .ladder-cell {
-      width: 70px;
-      height: 50px;
-      border-radius: 16px;
+      min-width: 60px;
+      height: 48px;
       background: #1e233b;
+      border-radius: 16px;
       display: flex;
       align-items: center;
       justify-content: center;
-      cursor: pointer;
-      font-size: 16px;
       font-weight: bold;
-      transition: 0.1s linear;
+      cursor: pointer;
+      transition: 0.1s;
       border: 1px solid #2a2f45;
     }
-    .ladder-cell:active { transform: scale(0.94); }
-    .ladder-cell.safe { background: #1f7a3a; color: #0aff9d; }
-    .ladder-cell.lose { background: #7a1f1f; color: #ff4b4b; text-decoration: line-through; }
-    .ladder-cell.current { outline: 3px solid #FFD966; }
+    .ladder-cell.safe { background: #1f7a3a; }
+    .ladder-cell.lose { background: #7a1f1f; text-decoration: line-through; }
+    .ladder-cell.current { outline: 2px solid #FFD966; }
 
-    /* Сапёр */
     .mines-grid {
       display: grid;
       grid-template-columns: repeat(5, 1fr);
-      gap: 10px;
-      margin-top: 20px;
+      gap: 8px;
     }
     .mine-cell {
       aspect-ratio: 1;
@@ -152,390 +271,490 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      cursor: pointer;
       font-size: 24px;
-      font-weight: bold;
-      transition: 0.1s;
+      cursor: pointer;
       border: 1px solid #2a2f45;
     }
-    .mine-cell:active { transform: scale(0.94); }
-    .mine-cell.revealed-safe { background: #1f7a3a; color: #FFD966; }
-    .mine-cell.revealed-mine { background: #7a1f1f; color: #ff4b4b; }
+    .mine-cell.revealed-safe { background: #1f7a3a; }
+    .mine-cell.revealed-mine { background: #7a1f1f; }
+
+    .crash-display {
+      text-align: center;
+      font-size: 48px;
+      font-weight: bold;
+      background: #0f111d;
+      border-radius: 32px;
+      padding: 32px;
+      margin: 16px 0;
+      font-family: monospace;
+    }
+    button {
+      background: #FFD966;
+      border: none;
+      padding: 12px 24px;
+      border-radius: 40px;
+      font-weight: bold;
+      margin: 8px;
+      cursor: pointer;
+    }
+    button:disabled {
+      opacity: 0.4;
+    }
+    .flex-buttons {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+    .info-text {
+      background: #0f111d;
+      padding: 12px;
+      border-radius: 20px;
+      margin: 12px 0;
+      font-size: 14px;
+      text-align: center;
+    }
   </style>
 </head>
 <body>
-  <h1>🪜 ЛЕСЕНКА & 💣 САПЁР</h1>
 
-  <div class="tabs">
-    <button class="tab-btn active" data-target="ladder-panel">Лесенка</button>
-    <button class="tab-btn" data-target="mines-panel">Сапёр 5x5</button>
+<div class="header">
+  <div class="balance-area">
+    <span class="balance-label">💰 БАЛАНС</span>
+    <span class="balance-value" id="balanceValue">0</span>
+    <select id="currencySelect" class="currency-select">
+      <option value="RUB">RUB</option>
+      <option value="USD">USD</option>
+      <option value="BYN">BYN</option>
+    </select>
   </div>
-
-  <!-- Панель Лесенка (динамические ряды) -->
-  <div id="ladder-panel" class="panel active">
-    <div class="controls">
-      <label>💰 Ставка:
-        <input type="number" id="ladder-bet" value="10" min="1">
-      </label>
-      <button class="game-btn" id="ladder-start">🚀 Старт</button>
-      <button class="game-btn" id="ladder-cashout" disabled>💎 Забрать</button>
-    </div>
-    <div class="info">
-      📈 Множитель: <span id="ladder-mult" class="highlight">1.00x</span><br>
-      💵 Забрать можно: <span id="ladder-payout" class="highlight">0</span>
-    </div>
-    <div id="ladder-status" class="info"></div>
-    <div id="ladder-grid" class="ladder"></div>
+  <div class="avatar-btn" id="avatarBtn">
+    <img src="https://i.imgur.com/zeUeqfb.png" alt="avatar" style="width:100%;">
   </div>
+</div>
 
-  <!-- Панель Сапёр -->
-  <div id="mines-panel" class="panel">
-    <div class="controls">
-      <label>💰 Ставка:
-        <input type="number" id="mines-bet" value="10" min="1">
-      </label>
-      <label>💣 Мин:
-        <input type="number" id="mines-count" value="5" min="1" max="20">
-      </label>
-      <button class="game-btn" id="mines-start">Старт</button>
-      <button class="game-btn" id="mines-cashout" disabled>Забрать</button>
-    </div>
-    <div class="info">
-      🔥 Множитель: <span id="mines-mult" class="highlight">1.00x</span><br>
-      💵 Забрать можно: <span id="mines-payout" class="highlight">0</span>
-    </div>
-    <div id="mines-status" class="info"></div>
-    <div class="mines-grid" id="mines-grid"></div>
+<!-- Панель с играми (по умолчанию активна) -->
+<div id="gamesPanel" class="games-panel active">
+  <div class="section-title">🎮 ВЫБЕРИ ИГРУ</div>
+  <div class="games-grid" id="gamesGrid">
+    <!-- Заполняется JS -->
   </div>
+</div>
 
-  <script>
-    // ---------- ТАБЫ ----------
-    const tabButtons = document.querySelectorAll('.tab-btn');
-    const panels = document.querySelectorAll('.panel');
-    tabButtons.forEach(btn => {
-      btn.addEventListener('click', () => {
-        tabButtons.forEach(b => b.classList.remove('active'));
-        panels.forEach(p => p.classList.remove('active'));
-        btn.classList.add('active');
-        document.getElementById(btn.dataset.target).classList.add('active');
-      });
-    });
+<!-- Контент для вкладок (Руководство, Политика, Поддержка) -->
+<div id="guideContent" class="tab-content">
+  <h3>📖 Руководство</h3>
+  <p><strong>Лесенка:</strong> Выбирай клетки, не наступи на проигрышную. Чем выше уровень, тем больше множитель.</p>
+  <p><strong>Сапёр 5x5:</strong> Открывай клетки, избегай мин. Каждая безопасная клетка увеличивает множитель.</p>
+  <p><strong>Орёл/Решка:</strong> Угадай сторону монеты. Выигрыш x1.8.</p>
+  <p><strong>Краш (демо):</strong> Множитель растёт, успей забрать до краша.</p>
+  <p><strong>Колесо:</strong> Крути колесо с разными множителями.</p>
+</div>
 
-    // ========== ЛЕСЕНКА (8 → 5 кнопок) ==========
-    const ladderRowsCount = 10;          // 10 уровней (с 1 по 10)
-    const ladderGrid = document.getElementById('ladder-grid');
-    const ladderStartBtn = document.getElementById('ladder-start');
-    const ladderCashoutBtn = document.getElementById('ladder-cashout');
-    const ladderBetInput = document.getElementById('ladder-bet');
-    const ladderMultSpan = document.getElementById('ladder-mult');
-    const ladderPayoutSpan = document.getElementById('ladder-payout');
-    const ladderStatusDiv = document.getElementById('ladder-status');
+<div id="policyContent" class="tab-content">
+  <h3>🔒 Политика конфиденциальности</h3>
+  <p>Мы собираем только ваш Telegram ID и username для идентификации. Ваши данные не передаются третьим лицам. Все транзакции защищены.</p>
+  <p>Вывод средств осуществляется после проверки администратором. Минимальная сумма вывода — 100 RUB.</p>
+</div>
 
-    let ladderActive = false;
-    let ladderCurrentLevel = -1;          // -1 значит ещё не начали
-    let ladderSafeMap = [];                // для каждого уровня индекс безопасной кнопки
-    let ladderCurrentMult = 1.0;
-    let ladderBet = 0;
+<div id="supportContent" class="tab-content">
+  <h3>💬 Поддержка</h3>
+  <div class="support-form">
+    <textarea id="supportQuestion" rows="3" placeholder="Опишите ваш вопрос..."></textarea>
+    <button id="sendSupportBtn">Отправить вопрос</button>
+  </div>
+  <div id="supportStatus" class="info-text" style="margin-top:12px;"></div>
+</div>
 
-    // получить количество кнопок для уровня (level 1..10)
-    function getButtonsCountForLevel(level) {
-      if (level <= 4) return 8;   // уровни 1,2,3,4 → 8 кнопок
-      return 5;                   // уровни 5,6,7,8,9,10 → 5 кнопок
+<!-- Модальное меню (бургер) -->
+<div id="modalMenu" class="modal">
+  <div class="modal-item" data-action="withdraw"><span class="emoji">💰</span> Вывод средств</div>
+  <div class="modal-item" data-action="profile"><span class="emoji">👤</span> Профиль</div>
+  <div class="modal-item" data-action="settings"><span class="emoji">⚙️</span> Настройки</div>
+  <div class="modal-item" data-action="support"><span class="emoji">💬</span> Поддержка</div>
+  <div class="modal-item" data-action="policy"><span class="emoji">🔒</span> Политика</div>
+  <div class="modal-item" data-action="guide"><span class="emoji">📖</span> Руководство</div>
+</div>
+
+<div class="bottom-menu">
+  <button class="menu-btn" id="menuToggleBtn">🎮</button>
+</div>
+
+<script>
+  const tg = window.Telegram.WebApp;
+  tg.ready();
+  tg.expand();
+
+  // ------------------- ГЛОБАЛЬНЫЕ ПЕРЕМЕННЫЕ -------------------
+  let currentBalance = 0;
+  let currentCurrency = 'RUB';
+  let activeGame = null;       // 'ladder', 'mines', 'coin', 'crash', 'wheel'
+  let gameState = null;        // состояние текущей игры
+  let crashInterval = null;
+
+  // ------------------- ИНИЦИАЛИЗАЦИЯ -------------------
+  async function loadBalance() {
+    tg.sendData(JSON.stringify({action: "get_balance"}));
+  }
+  async function updateBalanceOnServer(amount, desc) {
+    tg.sendData(JSON.stringify({action: "update_balance", amount: amount, description: desc}));
+  }
+  function setBalanceUI(balance) {
+    currentBalance = balance;
+    document.getElementById('balanceValue').innerText = Math.floor(balance);
+  }
+  // Обработка ответов от бота
+  tg.onEvent('mainButtonClicked', () => {});
+  // Переопределим onMessage (через глобальный обработчик)
+  window.handleBotResponse = (data) => {
+    if (data && !isNaN(parseFloat(data))) {
+      setBalanceUI(parseFloat(data));
     }
+  };
+  // Эмуляция получения ответа (в реальности через WebApp)
+  setTimeout(() => loadBalance(), 500);
 
-    function generateLadderMap() {
-      ladderSafeMap = [];
-      for (let level = 1; level <= ladderRowsCount; level++) {
-        const buttonsCount = getButtonsCountForLevel(level);
-        const safeIndex = Math.floor(Math.random() * buttonsCount);
-        ladderSafeMap.push({ count: buttonsCount, safeIdx: safeIndex });
-      }
-    }
+  // Загрузка валюты
+  async function loadCurrency() {
+    tg.sendData(JSON.stringify({action: "get_currency"}));
+  }
+  setTimeout(() => loadCurrency(), 600);
+  window.handleCurrency = (cur) => {
+    currentCurrency = cur;
+    document.getElementById('currencySelect').value = cur;
+  };
 
-    function renderLadderGrid() {
-      ladderGrid.innerHTML = '';
-      for (let level = 1; level <= ladderRowsCount; level++) {
-        const levelData = ladderSafeMap[level-1];
-        const btnCount = levelData.count;
-        const rowDiv = document.createElement('div');
-        rowDiv.className = 'ladder-row';
-        
-        for (let btnIdx = 0; btnIdx < btnCount; btnIdx++) {
+  // ------------------- ИГРЫ (ДЕМО) -------------------
+  const gamesList = [
+    { id: 'ladder', name: 'Лесенка', icon: '🪜', color: 'green' },
+    { id: 'mines', name: 'Сапёр 5x5', icon: '💣', color: 'red' },
+    { id: 'coin', name: 'Орёл/Решка', icon: '🪙', color: 'gold' },
+    { id: 'crash', name: 'Краш', icon: '⬆️', color: 'purple' },
+    { id: 'wheel', name: 'Колесо', icon: '🎡', color: 'blue' }
+  ];
+  const gamesGrid = document.getElementById('gamesGrid');
+  gamesList.forEach(game => {
+    const card = document.createElement('div');
+    card.className = 'game-card';
+    card.innerHTML = `<div class="game-icon">${game.icon}</div><div class="game-name">${game.name}</div>`;
+    card.onclick = () => selectGame(game.id);
+    gamesGrid.appendChild(card);
+  });
+
+  function selectGame(gameId) {
+    activeGame = gameId;
+    // Скрыть панель игр и показать игровую область
+    document.getElementById('gamesPanel').classList.remove('active');
+    let areaHtml = '';
+    if (gameId === 'ladder') areaHtml = getLadderHtml();
+    else if (gameId === 'mines') areaHtml = getMinesHtml();
+    else if (gameId === 'coin') areaHtml = getCoinHtml();
+    else if (gameId === 'crash') areaHtml = getCrashHtml();
+    else if (gameId === 'wheel') areaHtml = getWheelHtml();
+    const gameContainer = document.createElement('div');
+    gameContainer.id = 'gameAreaContainer';
+    gameContainer.innerHTML = areaHtml;
+    document.body.appendChild(gameContainer);
+    // Добавить кнопку назад
+    const backBtn = document.createElement('button');
+    backBtn.innerText = '← Назад к играм';
+    backBtn.style.position = 'fixed';
+    backBtn.style.bottom = '80px';
+    backBtn.style.left = '20px';
+    backBtn.onclick = () => {
+      if (crashInterval) clearInterval(crashInterval);
+      gameContainer.remove();
+      backBtn.remove();
+      document.getElementById('gamesPanel').classList.add('active');
+    };
+    document.body.appendChild(backBtn);
+    // Инициализация логики игры
+    if (gameId === 'ladder') initLadder();
+    if (gameId === 'mines') initMines();
+    if (gameId === 'crash') initCrash();
+  }
+
+  // Лесенка (упрощённая)
+  let ladderCurrentLevel = 0;
+  let ladderBet = 10;
+  function getLadderHtml() {
+    return `
+      <div class="game-area">
+        <div class="info-text">💰 Ставка: <input type="number" id="ladderBetInput" value="10" min="10" style="width:80px;"> <button id="ladderStartBtn">Старт</button></div>
+        <div id="ladderSteps" class="ladder-steps"></div>
+        <div class="flex-buttons"><button id="ladderCashoutBtn" disabled>Забрать</button></div>
+        <div id="ladderMultInfo" class="info-text">Множитель: 1.00x</div>
+      </div>
+    `;
+  }
+  function initLadder() {
+    let active = false;
+    let currentStep = 0;
+    let mult = 1.0;
+    const startBtn = document.getElementById('ladderStartBtn');
+    const cashoutBtn = document.getElementById('ladderCashoutBtn');
+    const stepsDiv = document.getElementById('ladderSteps');
+    const multSpan = document.getElementById('ladderMultInfo');
+    const betInput = document.getElementById('ladderBetInput');
+    function renderSteps() {
+      stepsDiv.innerHTML = '';
+      for (let i=1; i<=10; i++) {
+        const row = document.createElement('div');
+        row.className = 'ladder-row';
+        const count = i<=4 ? 8 : 5;
+        for (let j=0; j<count; j++) {
           const cell = document.createElement('div');
           cell.className = 'ladder-cell';
-          cell.dataset.level = level;
-          cell.dataset.btn = btnIdx;
-          cell.textContent = `${level}`;
-          
-          // если уровень уже пройден (текущий уровень выше)
-          if (level < ladderCurrentLevel) {
-            cell.classList.add('safe');
-            cell.textContent = '✓';
-          }
-          // текущий активный уровень (на нём можно выбирать)
-          else if (level === ladderCurrentLevel + 1 && ladderActive) {
-            cell.classList.add('current');
-          }
-          // если уровень уже проигран (но не в игре) или игра закончена
-          if (!ladderActive && level <= ladderCurrentLevel && ladderCurrentLevel > 0) {
-            cell.classList.add('safe');
-            cell.textContent = '✓';
-          }
-          
-          cell.addEventListener('click', (e) => onLadderCellClick(level, btnIdx, cell));
-          rowDiv.appendChild(cell);
+          if (i < currentStep) cell.classList.add('safe');
+          if (i === currentStep+1 && active) cell.classList.add('current');
+          cell.innerText = i;
+          cell.onclick = () => {
+            if (!active || i !== currentStep+1) return;
+            const safeIdx = Math.floor(Math.random() * count);
+            if (j === safeIdx) {
+              cell.classList.add('safe');
+              currentStep = i;
+              mult = 1 + currentStep * 0.2;
+              multSpan.innerText = `Множитель: ${mult.toFixed(2)}x`;
+              cashoutBtn.disabled = false;
+              renderSteps();
+              if (currentStep === 10) {
+                alert('Победа! Вы прошли лестницу!');
+                active = false;
+              }
+            } else {
+              cell.classList.add('lose');
+              alert('Вы проиграли!');
+              active = false;
+              cashoutBtn.disabled = true;
+            }
+          };
+          row.appendChild(cell);
         }
-        ladderGrid.appendChild(rowDiv);
+        stepsDiv.appendChild(row);
       }
     }
+    startBtn.onclick = () => {
+      let bet = parseFloat(betInput.value);
+      if (bet > currentBalance) { alert('Недостаточно средств'); return; }
+      updateBalanceOnServer(-bet, 'ставка лесенка');
+      loadBalance();
+      active = true;
+      currentStep = 0;
+      mult = 1.0;
+      multSpan.innerText = 'Множитель: 1.00x';
+      cashoutBtn.disabled = true;
+      renderSteps();
+    };
+    cashoutBtn.onclick = () => {
+      if (!active) return;
+      let win = Math.floor(mult * parseFloat(betInput.value));
+      updateBalanceOnServer(win, 'выигрыш лесенка');
+      loadBalance();
+      alert(`Вы забрали ${win} ${currentCurrency}`);
+      active = false;
+      cashoutBtn.disabled = true;
+    };
+  }
 
-    function onLadderCellClick(level, btnIdx, cellElement) {
-      if (!ladderActive) return;
-      if (level !== ladderCurrentLevel + 1) return;
-      
-      const levelData = ladderSafeMap[level-1];
-      const isSafe = (btnIdx === levelData.safeIdx);
-      
-      if (isSafe) {
-        // успех
-        ladderCurrentLevel = level;
-        updateLadderMultiplier();
-        ladderStatusDiv.innerHTML = `<span style="color:#0aff9d;">✅ Уровень ${level} пройден! Можешь идти дальше или забрать.</span>`;
-        ladderCashoutBtn.disabled = false;
-        // перерисовать, чтобы подсветить пройденное
-        renderLadderGrid();
-        
-        if (ladderCurrentLevel === ladderRowsCount) {
-          ladderStatusDiv.innerHTML = `<span style="color:#FFD966;">🏆 ПОБЕДА! Достигнут вершина! Забирай выигрыш.</span>`;
-        }
-      } else {
-        // проигрыш
-        cellElement.classList.add('lose');
-        cellElement.textContent = '💀';
-        revealLadderLose(level);
-        endLadderGame(false);
+  // Сапёр (упрощённый)
+  let minesGameObj = null;
+  function getMinesHtml() {
+    return `<div class="game-area"><div class="info-text">💣 Сапёр 5x5<br>Ставка: <input id="minesBet" value="10"><button id="minesStart">Старт</button></div><div id="minesGrid" class="mines-grid"></div><div id="minesMult" class="info-text">Множитель: 1.00x</div><button id="minesCashout" disabled>Забрать</button></div>`;
+  }
+  function initMines() {
+    let minesCount = 5;
+    let bet = 10;
+    let active = false;
+    let revealedSafe = 0;
+    let totalSafe = 20;
+    let currentMult = 1.0;
+    const gridDiv = document.getElementById('minesGrid');
+    const startBtn = document.getElementById('minesStart');
+    const cashoutBtn = document.getElementById('minesCashout');
+    const multSpan = document.getElementById('minesMult');
+    const betInput = document.getElementById('minesBet');
+    function generateField() {
+      let cells = Array(25).fill(false);
+      let minesPlaced = 0;
+      while (minesPlaced < minesCount) {
+        let idx = Math.floor(Math.random() * 25);
+        if (!cells[idx]) { cells[idx] = true; minesPlaced++; }
       }
+      return cells;
     }
-
-    function revealLadderLose(loseLevel) {
-      for (let lvl = 1; lvl <= ladderRowsCount; lvl++) {
-        const levelData = ladderSafeMap[lvl-1];
-        const rowCells = ladderGrid.querySelectorAll(`.ladder-cell[data-level='${lvl}']`);
-        rowCells.forEach((cell, idx) => {
-          const isSafeCell = (idx === levelData.safeIdx);
-          if (!isSafeCell && !cell.classList.contains('safe')) {
-            cell.classList.add('lose');
-            cell.textContent = '💀';
-          } else if (isSafeCell && lvl !== loseLevel) {
-            cell.classList.add('safe');
-            cell.textContent = '✓';
-          }
-        });
-      }
-    }
-
-    function updateLadderMultiplier() {
-      // множитель: старт 1x, каждый уровень +0.2x
-      ladderCurrentMult = 1 + (ladderCurrentLevel * 0.2);
-      ladderMultSpan.textContent = ladderCurrentMult.toFixed(2) + 'x';
-      const winAmount = ladderBet * ladderCurrentMult;
-      ladderPayoutSpan.textContent = winAmount.toFixed(2);
-    }
-
-    function endLadderGame(won) {
-      ladderActive = false;
-      ladderCashoutBtn.disabled = true;
-      if (!won) {
-        ladderStatusDiv.innerHTML = '<span class="error">💥 ПРОИГРЫШ! Ставка сгорела.</span>';
-        ladderMultSpan.textContent = '1.00x';
-        ladderPayoutSpan.textContent = '0';
-      } else {
-        // кэшаут
-        const win = ladderBet * ladderCurrentMult;
-        ladderStatusDiv.innerHTML = `<span style="color:#0aff9d;">🎉 Кэш-аут! Ты забрал ${win.toFixed(2)}₽</span>`;
-      }
-    }
-
-    ladderStartBtn.addEventListener('click', () => {
-      const bet = parseFloat(ladderBetInput.value);
-      if (isNaN(bet) || bet <= 0) {
-        ladderStatusDiv.innerHTML = '<span class="error">Введи корректную ставку.</span>';
-        return;
-      }
-      ladderBet = bet;
-      ladderActive = true;
-      ladderCurrentLevel = 0;
-      ladderCurrentMult = 1.0;
-      generateLadderMap();
-      renderLadderGrid();
-      ladderMultSpan.textContent = '1.00x';
-      ladderPayoutSpan.textContent = '0';
-      ladderStatusDiv.innerHTML = '🔮 Выбери клетку на 1 уровне (8 вариантов). Осторожно!';
-      ladderCashoutBtn.disabled = true;
-    });
-
-    ladderCashoutBtn.addEventListener('click', () => {
-      if (!ladderActive) return;
-      const win = ladderBet * ladderCurrentMult;
-      endLadderGame(true);
-    });
-
-    // ========== САПЁР (без изменений, но стиль BullDrop) ==========
-    const minesGridEl = document.getElementById('mines-grid');
-    const minesStartBtn = document.getElementById('mines-start');
-    const minesCashoutBtn = document.getElementById('mines-cashout');
-    const minesBetInput = document.getElementById('mines-bet');
-    const minesCountInput = document.getElementById('mines-count');
-    const minesMultEl = document.getElementById('mines-mult');
-    const minesPayoutEl = document.getElementById('mines-payout');
-    const minesStatusEl = document.getElementById('mines-status');
-
-    const minesTotalCells = 25;
-    let minesActive = false;
-    let minesMap = [];
-    let minesRevealedSafe = 0;
-    let minesSafeTotal = 0;
-    let minesCurrentMult = 1.0;
-    let minesBet = 0;
-
-    function resetMinesUI() {
-      minesGridEl.innerHTML = '';
-      minesStatusEl.textContent = '';
-      minesMultEl.textContent = '1.00x';
-      minesPayoutEl.textContent = '0';
-      minesCashoutBtn.disabled = true;
-    }
-
-    function generateMinesMap(minesCount) {
-      minesMap = new Array(minesTotalCells).fill(false);
-      const indices = Array.from({length: minesTotalCells}, (_, i) => i);
-      for (let i = indices.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [indices[i], indices[j]] = [indices[j], indices[i]];
-      }
-      for (let i = 0; i < minesCount; i++) minesMap[indices[i]] = true;
-      minesSafeTotal = minesTotalCells - minesCount;
-    }
-
-    function renderMinesGrid() {
-      minesGridEl.innerHTML = '';
-      for (let i = 0; i < minesTotalCells; i++) {
+    let field = generateField();
+    function render() {
+      gridDiv.innerHTML = '';
+      for (let i=0; i<25; i++) {
         const cell = document.createElement('div');
         cell.className = 'mine-cell';
-        cell.dataset.index = i;
-        cell.addEventListener('click', onMineCellClick);
-        minesGridEl.appendChild(cell);
+        if (field[i] && !active) cell.classList.add('revealed-mine');
+        cell.innerText = '?';
+        cell.onclick = () => {
+          if (!active) return;
+          if (field[i]) {
+            cell.classList.add('revealed-mine');
+            cell.innerText = '💣';
+            alert('Мина! Вы проиграли');
+            active = false;
+            cashoutBtn.disabled = true;
+          } else {
+            if (cell.classList.contains('revealed-safe')) return;
+            cell.classList.add('revealed-safe');
+            cell.innerText = '$';
+            revealedSafe++;
+            currentMult = 1 + (minesCount/10) + (revealedSafe/totalSafe)*2;
+            multSpan.innerText = `Множитель: ${currentMult.toFixed(2)}x`;
+            cashoutBtn.disabled = false;
+            if (revealedSafe === totalSafe) {
+              alert('Победа! Все клетки открыты');
+              active = false;
+            }
+          }
+        };
+        gridDiv.appendChild(cell);
       }
     }
+    startBtn.onclick = () => {
+      bet = parseFloat(betInput.value);
+      if (bet > currentBalance) { alert('Недостаточно'); return; }
+      updateBalanceOnServer(-bet, 'сапёр ставка');
+      loadBalance();
+      active = true;
+      revealedSafe = 0;
+      currentMult = 1.0;
+      multSpan.innerText = 'Множитель: 1.00x';
+      cashoutBtn.disabled = true;
+      field = generateField();
+      render();
+    };
+    cashoutBtn.onclick = () => {
+      if (!active) return;
+      let win = Math.floor(currentMult * bet);
+      updateBalanceOnServer(win, 'сапёр выигрыш');
+      loadBalance();
+      alert(`Выигрыш: ${win} ${currentCurrency}`);
+      active = false;
+      cashoutBtn.disabled = true;
+    };
+  }
 
-    function onMineCellClick(e) {
-      if (!minesActive) return;
-      const cell = e.currentTarget;
-      const idx = parseInt(cell.dataset.index);
-      if (cell.classList.contains('revealed-safe') || cell.classList.contains('revealed-mine')) return;
-
-      const isMine = minesMap[idx];
-      if (isMine) {
-        cell.classList.add('revealed-mine');
-        cell.textContent = '💣';
-        revealAllMines();
-        endMinesGame(false);
+  // Орёл/Решка
+  function getCoinHtml() {
+    return `<div class="game-area"><div class="info-text">🪙 Орёл/Решка<br>Ставка: <input id="coinBet" value="10"><button id="coinStart">Играть</button></div><div id="coinResult"></div></div>`;
+  }
+  function initCoin() {
+    const startBtn = document.getElementById('coinStart');
+    const betInput = document.getElementById('coinBet');
+    const resultDiv = document.getElementById('coinResult');
+    startBtn.onclick = () => {
+      let bet = parseFloat(betInput.value);
+      if (bet > currentBalance) { alert('Недостаточно'); return; }
+      let winChance = Math.random() < 0.45;
+      if (winChance) {
+        let winAmount = bet * 1.8;
+        updateBalanceOnServer(winAmount - bet, 'орёл/решка выигрыш');
+        resultDiv.innerText = `🎉 Выигрыш! +${winAmount.toFixed(2)} ${currentCurrency}`;
       } else {
-        cell.classList.add('revealed-safe');
-        cell.textContent = '$';
-        minesRevealedSafe++;
-        updateMinesMultiplier();
-        minesStatusEl.innerHTML = '<span style="color:#0aff9d;">✅ Безопасно! Продолжай или забирай.</span>';
-        minesCashoutBtn.disabled = false;
-        if (minesRevealedSafe === minesSafeTotal) {
-          minesStatusEl.innerHTML = '<span style="color:#FFD966;">🎉 ВСЕ КЛЕТКИ ОТКРЫТЫ! Забирай максимум.</span>';
+        updateBalanceOnServer(-bet, 'орёл/решка проигрыш');
+        resultDiv.innerText = `😢 Проигрыш! -${bet} ${currentCurrency}`;
+      }
+      loadBalance();
+    };
+  }
+
+  // Краш демо
+  let crashRunning = false;
+  let crashMult = 1.0;
+  function getCrashHtml() {
+    return `<div class="game-area"><div class="crash-display" id="crashMult">1.00x</div><div><input id="crashBet" value="10"><button id="crashStart">Старт</button><button id="crashCashout" disabled>Забрать</button></div></div>`;
+  }
+  function initCrash() {
+    const startBtn = document.getElementById('crashStart');
+    const cashoutBtn = document.getElementById('crashCashout');
+    const multDiv = document.getElementById('crashMult');
+    const betInput = document.getElementById('crashBet');
+    startBtn.onclick = () => {
+      let bet = parseFloat(betInput.value);
+      if (bet > currentBalance) { alert('Недостаточно'); return; }
+      updateBalanceOnServer(-bet, 'краш ставка');
+      loadBalance();
+      crashRunning = true;
+      crashMult = 1.0;
+      multDiv.innerText = '1.00x';
+      cashoutBtn.disabled = false;
+      let crashPoint = 1.5 + Math.random() * 8;
+      if (crashInterval) clearInterval(crashInterval);
+      crashInterval = setInterval(() => {
+        if (!crashRunning) return;
+        crashMult += 0.05;
+        multDiv.innerText = crashMult.toFixed(2) + 'x';
+        if (crashMult >= crashPoint) {
+          clearInterval(crashInterval);
+          alert('Краш! Вы проиграли');
+          crashRunning = false;
+          cashoutBtn.disabled = true;
         }
-      }
-    }
+      }, 200);
+    };
+    cashoutBtn.onclick = () => {
+      if (!crashRunning) return;
+      let win = Math.floor(crashMult * parseFloat(betInput.value));
+      updateBalanceOnServer(win, 'краш выигрыш');
+      loadBalance();
+      alert(`Выигрыш: ${win} ${currentCurrency}`);
+      crashRunning = false;
+      cashoutBtn.disabled = true;
+      clearInterval(crashInterval);
+    };
+  }
 
-    function updateMinesMultiplier() {
-      const minesCnt = parseInt(minesCountInput.value) || 1;
-      const progress = minesRevealedSafe / Math.max(1, minesSafeTotal);
-      const mult = 1 + (minesCnt * 0.08) + (progress * 3);
-      minesCurrentMult = mult;
-      minesMultEl.textContent = mult.toFixed(2) + 'x';
-      const win = minesBet * mult;
-      minesPayoutEl.textContent = win.toFixed(2);
-    }
+  function getWheelHtml() { return `<div class="game-area"><div class="info-text">Колесо фортуны (демо)</div><button onclick="alert('Демо колеса')">Крутить</button></div>`; }
 
-    function revealAllMines() {
-      const cells = minesGridEl.querySelectorAll('.mine-cell');
-      cells.forEach((cell, idx) => {
-        if (minesMap[idx] && !cell.classList.contains('revealed-mine')) {
-          cell.classList.add('revealed-mine');
-          cell.textContent = '💣';
+  // ------------------- МЕНЮ И ВКЛАДКИ -------------------
+  const menuBtn = document.getElementById('menuToggleBtn');
+  const modal = document.getElementById('modalMenu');
+  menuBtn.onclick = () => modal.classList.toggle('show');
+  document.querySelectorAll('.modal-item').forEach(item => {
+    item.onclick = () => {
+      modal.classList.remove('show');
+      const action = item.dataset.action;
+      document.getElementById('gamesPanel').classList.remove('active');
+      document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+      if (action === 'withdraw') {
+        let amount = prompt('Сумма вывода (мин 100):');
+        if (amount && amount>=100) {
+          tg.sendData(JSON.stringify({action: "withdraw_request", amount: parseFloat(amount), wallet: "не указан"}));
+          alert('Заявка отправлена');
         }
-      });
-    }
-
-    function endMinesGame(won) {
-      minesActive = false;
-      minesCashoutBtn.disabled = true;
-      if (!won) {
-        minesStatusEl.innerHTML = '<span class="error">💥 БУМ! Ставка сгорела.</span>';
-        minesMultEl.textContent = '1.00x';
-        minesPayoutEl.textContent = '0';
-      } else {
-        const win = minesBet * minesCurrentMult;
-        minesStatusEl.innerHTML = `<span style="color:#0aff9d;">💰 Забрано: ${win.toFixed(2)}₽</span>`;
+      } else if (action === 'profile') {
+        alert(`ID: ${tg.initDataUnsafe?.user?.id}\nБаланс: ${currentBalance} ${currentCurrency}`);
+      } else if (action === 'settings') {
+        alert('Настройки: выберите валюту в шапке');
+      } else if (action === 'support') {
+        document.getElementById('supportContent').classList.add('active');
+      } else if (action === 'policy') {
+        document.getElementById('policyContent').classList.add('active');
+      } else if (action === 'guide') {
+        document.getElementById('guideContent').classList.add('active');
       }
+    };
+  });
+  document.getElementById('sendSupportBtn')?.addEventListener('click', () => {
+    const q = document.getElementById('supportQuestion').value;
+    if (q.trim()) {
+      tg.sendData(JSON.stringify({action: "support_question", question: q}));
+      document.getElementById('supportStatus').innerText = 'Вопрос отправлен!';
     }
-
-    minesStartBtn.addEventListener('click', () => {
-      const bet = parseFloat(minesBetInput.value);
-      const minesCnt = parseInt(minesCountInput.value);
-      if (isNaN(bet) || bet <= 0) {
-        minesStatusEl.innerHTML = '<span class="error">Введи корректную ставку.</span>';
-        return;
-      }
-      if (isNaN(minesCnt) || minesCnt < 1 || minesCnt >= minesTotalCells) {
-        minesStatusEl.innerHTML = '<span class="error">Количество мин от 1 до 24.</span>';
-        return;
-      }
-      minesBet = bet;
-      minesActive = true;
-      minesRevealedSafe = 0;
-      resetMinesUI();
-      generateMinesMap(minesCnt);
-      renderMinesGrid();
-      minesStatusEl.innerHTML = '🔍 Открывай клетки, ищи $, избегай мин.';
-    });
-
-    minesCashoutBtn.addEventListener('click', () => {
-      if (!minesActive) return;
-      endMinesGame(true);
-    });
-  </script>
-  <script>
-    // Подключение к Telegram боту
-    const tg = window.Telegram.WebApp;
-    tg.ready();
-    tg.expand();
-    
-    // Функция для получения баланса с сервера
-    async function loadBalance() {
-        tg.sendData(JSON.stringify({action: "get_balance"}));
-    }
-    
-    // Функция для обновления баланса на сервере
-    async function saveBalanceChange(amount) {
-        tg.sendData(JSON.stringify({
-            action: "update_balance",
-            amount: amount
-        }));
-    }
-    
-    // Слушаем ответы от бота
-    tg.onEvent('mainButtonClicked', () => {});
-    
-    // Загружаем баланс при старте
-    loadBalance();
+  });
+  document.getElementById('currencySelect')?.addEventListener('change', (e) => {
+    currentCurrency = e.target.value;
+    // В реальном проекте синхронизация с ботом
+  });
+  document.getElementById('avatarBtn')?.addEventListener('click', () => {
+    alert('Пополнение баланса:\nПереведите на карту 2200 1234 5678 9012\nНажмите "Я перевёл" в боте и отправьте чек.');
+  });
 </script>
-
 </body>
 </html>
